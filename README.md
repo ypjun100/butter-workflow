@@ -65,7 +65,7 @@ UI — it installs whatever is on the default branch, so check this repository's
 commit history before updating if that matters to you. Restart the tool or
 start a new session after installing so the newly loaded skills are available.
 
-If you installed Butter Workflow before its stages were renamed to Plan, Build, and Review, run `npx skills add ypjun100/butter-workflow -g` again. `npx skills update -g` alone does not install the renamed skills. Remove the old skills with the command below and switch any automations that call them to the new names in [Usage](#usage).
+If you installed Butter Workflow before its stages were renamed to Plan, Build, and Review, run `npx skills add ypjun100/butter-workflow -g` again. `npx skills update -g` alone does not install the renamed skills. When prompted, select all three renamed skills and every agent where you use Butter Workflow. Confirm all three skills are installed for each of those agents before running the removal command below. Switch any automations that call the old skills to the new names in [Usage](#usage).
 
 ```bash
 npx skills remove -g butter-workflow-start butter-workflow-implement butter-workflow-code-review
