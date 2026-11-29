@@ -31,13 +31,13 @@ handoff model.
 
 ## What It Provides
 
-- Three shared workflow stages: start, implement, and code-review.
+- Three shared workflow stages: Plan, Build, and Review.
 - One shared skill set (`skills/`) for agents supporting the Agent Skills
   format (`SKILL.md`) — no tool-specific command wrappers.
 - Track A/B/C routing for small changes, planned changes, and high-risk changes.
 - Parallel repository research behind every plan, and a separate validation pass before a plan reaches you.
-- A design dialogue at start that puts the decisions only you can make to you, one question at a time, instead of guessing.
-- Development methods picked per task during implementation — test first, only what is needed, root cause before fixes — with verification before anything is called done.
+- A design dialogue in Plan that puts the decisions only you can make to you, one question at a time, instead of guessing.
+- Development methods picked per task during Build — test first, only what is needed, root cause before fixes — with verification before anything is called done.
 - Short handoff spec documents under `docs/specs/{TASK-ID}/` for every track, with the decision history kept in `00-META.md`.
 - Shared user preference memory under `~/.agents/preferences/preferences.md`,
   captured automatically as you work.
@@ -65,22 +65,28 @@ UI — it installs whatever is on the default branch, so check this repository's
 commit history before updating if that matters to you. Restart the tool or
 start a new session after installing so the newly loaded skills are available.
 
+If you installed Butter Workflow before its stages were renamed to Plan, Build, and Review, run `npx skills add ypjun100/butter-workflow -g` again. `npx skills update -g` alone does not install the renamed skills. When prompted, select all three renamed skills and every agent where you use Butter Workflow. Confirm all three skills are installed for each of those agents before running the removal command below. Switch any automations that call the old skills to the new names in [Usage](#usage).
+
+```bash
+npx skills remove -g butter-workflow-start butter-workflow-implement butter-workflow-code-review
+```
+
 ## Usage
 
-Start a workflow by naming the start skill. This is the only stage that
+Start a workflow by naming the Plan skill. This is the only stage that
 requires it:
 
 ```text
-/butter-workflow-start <task context>          # Claude Code and similar
-$butter-workflow-start <task context>          # Codex
-Use the butter-workflow-start skill with <task context>
+/butter-workflow-plan <task context>           # Claude Code and similar
+$butter-workflow-plan <task context>           # Codex
+Use the butter-workflow-plan skill with <task context>
 ```
 
 The remaining stages run from plain language:
 
 ```text
-Looks good, start implementing.   ->  butter-workflow-implement
-Review this PR: <PR URL>          ->  butter-workflow-code-review
+Looks good, start implementing.   ->  butter-workflow-build
+Review this PR: <PR URL>          ->  butter-workflow-review
 ```
 
 Ordinary requests inside a running workflow stay ordinary. "Fix this line in
@@ -92,9 +98,9 @@ does.
 
 | Skill | Role |
 |---|---|
-| `butter-workflow-start` | Opens or resumes a draft, clarifies the task, writes and validates the plan, then waits for approval. |
-| `butter-workflow-implement` | Blocks unfinished drafts, builds the approved plan, verifies changes, commits, pushes, and opens a PR. |
-| `butter-workflow-code-review` | Reviews a PR or branch diff with issue, plan, task, decision, and risk-target context, verifies review feedback against the code before applying it, then closes out the workflow. |
+| `butter-workflow-plan` | Opens or resumes a draft, clarifies the task, writes and validates the plan, then waits for approval. |
+| `butter-workflow-build` | Blocks unfinished drafts, builds the approved plan, verifies changes, commits, pushes, and opens a PR. |
+| `butter-workflow-review` | Reviews a PR or branch diff with issue, plan, task, decision, and risk-target context, verifies review feedback against the code before applying it, then closes out the workflow. |
 
 All three stages also capture preferences while they run. See
 [Preference Capture](#preference-capture).
@@ -107,7 +113,7 @@ All three stages also capture preferences while they run. See
 
 ## Planning
 
-For Track B and Track C, the start stage launches four repository research axes together, plus an external-context axis when the task references an issue, PR, or ticket. When fewer agent slots are available, the axes are grouped across those slots and still launched in one batch.
+For Track B and Track C, the Plan stage launches four repository research axes together, plus an external-context axis when the task references an issue, PR, or ticket. When fewer agent slots are available, the axes are grouped across those slots and still launched in one batch.
 
 ```text
 reuse         what already does this, and who calls it

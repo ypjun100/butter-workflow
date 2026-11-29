@@ -1,0 +1,4 @@
+interface:
+  display_name: "Butter Workflow Build"
+  short_description: "Implement approved workflow tasks."
+  default_prompt: "Use $butter-workflow-build to continue the approved task plan."

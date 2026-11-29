@@ -1,18 +1,18 @@
 ---
-name: butter-workflow-start
+name: butter-workflow-plan
 description: |-
-  Trigger: the user names this skill or Butter Workflow itself — `/butter-workflow-start`, `$butter-workflow-start`, "use the butter-workflow-start skill", or a request that mentions Butter Workflow by name. Classifies Track A/B/C, plans the working branch, bootstraps shared preference data, and writes docs/specs/{TASK-ID} spec files for every track before pausing for approval.
-  Skip: the request only describes work to do — "start this task", "let's plan this out", a pasted issue link — without naming this skill or Butter Workflow; do that work directly instead. Also skip when an approved docs/specs/{TASK-ID}/00-META.md already exists for the current task (Status is planned or later) — use `butter-workflow-implement` to continue that work.
+  Trigger: the user names this skill or Butter Workflow itself — `/butter-workflow-plan`, `$butter-workflow-plan`, "use the butter-workflow-plan skill", or a request that mentions Butter Workflow by name. Classifies Track A/B/C, plans the working branch, bootstraps shared preference data, and writes docs/specs/{TASK-ID} spec files for every track before pausing for approval.
+  Skip: the request only describes work to do — "start this task", "let's plan this out", a pasted issue link — without naming this skill or Butter Workflow; do that work directly instead. Also skip when an approved docs/specs/{TASK-ID}/00-META.md already exists for the current task (Status is planned or later) — use `butter-workflow-build` to continue that work.
 ---
 
-# Butter Workflow Start
+# Butter Workflow Plan
 
 Start a workflow from the context the user provides and leave enough repository state for another tool or session to continue.
 
 ## Invocation
 
 Run this stage only when the user named it. Naming means the tool's invocation
-syntax (`/butter-workflow-start`, `$butter-workflow-start`) or a plain mention
+syntax (`/butter-workflow-plan`, `$butter-workflow-plan`) or a plain mention
 of this skill or of Butter Workflow. Describing a task is not naming it, however
 much it sounds like the start of one.
 
@@ -41,7 +41,7 @@ repository state and before writing any file.
    - Existing branch naming convention with `git branch --list`.
    - Build/test/package files relevant to the repository.
 6. Set base branch to the branch active at workflow start.
-7. Plan the working branch name; the implement stage creates and checks it out:
+7. Plan the working branch name; the build stage creates and checks it out:
    - Classify work type as `feature`, `fix`, `refactor`, or `docs`.
    - Derive task id from the issue key, GitHub issue number as `gh-N`, or a short slug when no id exists.
    - Follow existing branch prefix conventions when clear; otherwise use `feature/<task-id>-<slug>`, `fix/<task-id>-<slug>`, `refactor/<task-id>-<slug>`, or `docs/<task-id>-<slug>`.
@@ -55,7 +55,7 @@ repository state and before writing any file.
 10. Confirm the track with the user when the classification is ambiguous or when Track C is selected, unless `## Decisions` already records that confirmation. For obvious Track A/B, proceed and state the assumption.
 11. Hold the design dialogue (`## Design Dialogue`) and fill in `01-SPEC.md` as each part is confirmed. Track B/C first reads this skill's `references/planning-research.md` and dispatches the research fan-out it describes, in a single batch, so the dialogue runs while it does. Track A skips the fan-out.
 12. Track B/C: read the research reports before planning. Move the track from B to C when they surface risk the classification missed, tell the user when it moves, and confirm Track C with them before planning continues.
-13. Track B/C: write `02-PLAN.md` from the research reports and the dialogue, using this skill's `references/spec-templates.md`. The `03-TASK-*.md` files come after validation. Track A writes only `00-META.md` and `01-SPEC.md`. Do not implement or open a PR during start.
+13. Track B/C: write `02-PLAN.md` from the research reports and the dialogue, using this skill's `references/spec-templates.md`. The `03-TASK-*.md` files come after validation. Track A writes only `00-META.md` and `01-SPEC.md`. Do not implement or open a PR during the plan stage.
 14. For Track C, add `## Risk Review Targets` to `02-PLAN.md` and self-check whether each high-risk scope has review focus.
 15. Track B/C: read this skill's `references/plan-validation.md` and hand `02-PLAN.md` to a validation agent as it describes before going further. Apply what it finds, re-validate once, then write the `03-TASK-*.md` files from the settled plan and check that none of them repeats `02-PLAN.md`. Track A skips this gate.
 16. Request approval and stop, for every track. First remove `## Open Questions` from `00-META.md` and set `Status: planned`.
@@ -87,15 +87,15 @@ Ask before deciding. The user holds what the repository cannot show — know-how
 Once `Status` is `planned`, this stage stays paused. While it is still `drafting`, a reply is part of the design dialogue; handle it under `## Design Dialogue`. An active workflow does not make every later message a stage transition. Route the next one:
 
 - Spec change ("fix X in the spec", "add Y to the plan") — edit the named spec file, restate what changed, and stay paused. Do not re-run this stage and do not start implementing.
-- Approval to build ("looks good, start implementing") — hand off to `butter-workflow-implement`.
+- Approval to build ("looks good, start implementing") — hand off to `butter-workflow-build`.
 - Anything else — an ordinary request; carry it out directly. This stage runs again only when the user names it again.
 
 Routing is independent of `## Preference Capture`. Whichever branch a message takes, it still goes to a capture agent.
 
 ## Preference Capture
 
-Keep this section identical in `butter-workflow-start`,
-`butter-workflow-implement`, and `butter-workflow-code-review`. When you change
+Keep this section identical in `butter-workflow-plan`,
+`butter-workflow-build`, and `butter-workflow-review`. When you change
 one copy, change all three.
 
 ### What Counts
@@ -213,6 +213,6 @@ work as well.
 
 ## Git And External Tools
 
-- Use `git` only for read-only checks (status, diff, branch list) during start. Do not create branches, commit, or push.
+- Use `git` only for read-only checks (status, diff, branch list) during the plan stage. Do not create branches, commit, or push.
 - Use `gh` only for GitHub PR creation, PR lookup, and review comment lookup when no MCP tool is available and `gh` is installed/authenticated.
 - Do not modify issue bodies or comments unless the user approves.

@@ -1,11 +1,11 @@
 ---
-name: butter-workflow-implement
+name: butter-workflow-build
 description: |-
   Trigger: docs/specs/{TASK-ID}/00-META.md exists with Status planned, and the user approves that spec or asks for it to be built ("implement this", "build the approved plan", "continue the implementation"). Both conditions are required. Reads workflow state, applies the approved track scope, runs verification, commits task-sized changes, pushes, and creates or updates a PR.
-  Skip: no docs/specs/{TASK-ID}/00-META.md exists — the user never started a Butter Workflow, so do the requested work directly rather than pulling in this stage. Also skip for spec-file edits and single follow-up fixes inside an active workflow — apply those directly. Also skip once a PR already exists and is awaiting review — use `butter-workflow-code-review` instead. Also skip while that 00-META.md is still `drafting` — its design dialogue is unfinished; tell the user to continue it by naming `butter-workflow-start`, and do not build it directly.
+  Skip: no docs/specs/{TASK-ID}/00-META.md exists — the user never started a Butter Workflow, so do the requested work directly rather than pulling in this stage. Also skip for spec-file edits and single follow-up fixes inside an active workflow — apply those directly. Also skip once a PR already exists and is awaiting review — use `butter-workflow-review` instead. Also skip while that 00-META.md is still `drafting` — its design dialogue is unfinished; tell the user to continue it by naming `butter-workflow-plan`, and do not build it directly.
 ---
 
-# Butter Workflow Implement
+# Butter Workflow Build
 
 Implement the approved spec while preserving the docs as the handoff surface.
 
@@ -17,7 +17,7 @@ Implement the approved spec while preserving the docs as the handoff surface.
    - Prefer the task id or path supplied by the user.
    - Otherwise inspect `docs/specs/*/00-META.md` and match the request to a spec, including `drafting`; use `planned` status or a matching working branch to narrow the candidates.
    - Ask the user when the intended spec is unclear.
-   - When the chosen `00-META.md` is `drafting`, stop: its design dialogue is unfinished. Tell the user to continue it by naming `butter-workflow-start`.
+   - When the chosen `00-META.md` is `drafting`, stop: its design dialogue is unfinished. Tell the user to continue it by naming `butter-workflow-plan`.
 4. Read the spec for the task's track:
    - Always: `00-META.md`, including `## Decisions`, and `01-SPEC.md`.
    - Track B/C also: `02-PLAN.md` and relevant `03-TASK-*.md`.
@@ -47,7 +47,7 @@ Implement the approved spec while preserving the docs as the handoff surface.
     - Set `Status: implemented`.
     - Fill `PR URL` when known.
     - Commit the metadata update if it is part of the implementation branch.
-11. Recommend the `butter-workflow-code-review` skill. It is the last stage of the workflow.
+11. Recommend the `butter-workflow-review` skill. It is the last stage of the workflow.
 
 ## Development Methods
 
@@ -64,8 +64,8 @@ later message a stage transition. Route the next one:
 
 - A specific code fix, or a list of feedback to apply — apply it, run targeted
   verification, commit, and push to the working branch. Do not run
-  `butter-workflow-code-review` for it.
-- A request to review the change — hand off to `butter-workflow-code-review`.
+  `butter-workflow-review` for it.
+- A request to review the change — hand off to `butter-workflow-review`.
 - A spec change — update the spec file, then make the matching code change.
 
 Routing is independent of `## Preference Capture`. Whichever branch a message
@@ -74,8 +74,8 @@ most common source of preferences, not an exception to capture.
 
 ## Preference Capture
 
-Keep this section identical in `butter-workflow-start`,
-`butter-workflow-implement`, and `butter-workflow-code-review`. When you change
+Keep this section identical in `butter-workflow-plan`,
+`butter-workflow-build`, and `butter-workflow-review`. When you change
 one copy, change all three.
 
 ### What Counts
@@ -181,6 +181,6 @@ work as well.
 
 ## Constraints
 
-- Do not perform code review as a separate critique during implementation. Defer full diff review to the code-review stage.
+- Do not perform code review as a separate critique during implementation. Defer full diff review to the review stage.
 - Keep verification output out of files unless the repository already has a convention for test artifacts.
 - If the implementation materially differs from the spec (`01-SPEC.md`, or `02-PLAN.md` for Track B/C), update it before or with the code change.
