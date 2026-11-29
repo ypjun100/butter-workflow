@@ -1,11 +1,11 @@
 ---
-name: butter-workflow-code-review
+name: butter-workflow-review
 description: |-
   Trigger: docs/specs/{TASK-ID}/00-META.md exists with Status implemented or a recorded PR URL, and the user asks for that change to be reviewed ("review this PR", "check this diff"). Both conditions are required. Collects track-specific context (issue, plan, task, risk targets), reviews the diff and review comments, applies safe fixes, and escalates design or scope-changing feedback.
-  Skip: no docs/specs/{TASK-ID}/00-META.md exists — this is not a Butter Workflow, so handle the review request directly rather than pulling in this stage. Also skip when the user only wants specific feedback applied — apply, verify, commit, and push it directly. Also skip when nothing is implemented yet — use `butter-workflow-implement` first.
+  Skip: no docs/specs/{TASK-ID}/00-META.md exists — this is not a Butter Workflow, so handle the review request directly rather than pulling in this stage. Also skip when the user only wants specific feedback applied — apply, verify, commit, and push it directly. Also skip when nothing is implemented yet — use `butter-workflow-build` first.
 ---
 
-# Butter Workflow Code Review
+# Butter Workflow Review
 
 Review the implemented diff with context from the issue and workflow docs.
 
@@ -58,8 +58,8 @@ the most common source of preferences, not an exception to capture.
 
 ## Preference Capture
 
-Keep this section identical in `butter-workflow-start`,
-`butter-workflow-implement`, and `butter-workflow-code-review`. When you change
+Keep this section identical in `butter-workflow-plan`,
+`butter-workflow-build`, and `butter-workflow-review`. When you change
 one copy, change all three.
 
 ### What Counts

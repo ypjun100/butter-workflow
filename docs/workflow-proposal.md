@@ -96,16 +96,16 @@ Use Track C when the work touches:
 
 The three stages are not entered the same way.
 
-Implement and code review are entered from repository state that proves a workflow is already running: a spec directory exists, `00-META.md` carries a status of `planned` or later, a PR is open. That state is checkable, so these stages can be inferred from plain language. A `drafting` spec still belongs to start: its design dialogue is open, so the later stages send the user back to start.
+Build and Review are entered from repository state that proves a workflow is already running: a spec directory exists, `00-META.md` carries a status of `planned` or later, a PR is open. That state is checkable, so these stages can be inferred from plain language. A `drafting` spec still belongs to Plan: its design dialogue is open, so the later stages send the user back to Plan.
 
-Start has no such state. Before it runs, nothing in the repository says a
+Plan has no such state. Before it runs, nothing in the repository says a
 workflow is beginning, so the only available signal is phrasing — and "start
 this task" is indistinguishable from an ordinary request to go do the work. The
 user therefore declares the start explicitly by naming the skill.
 
 Routing resolves in this order:
 
-1. The user names the start skill or Butter Workflow — run the start stage.
+1. The user names the Plan skill or Butter Workflow — run the Plan stage.
 2. The state for a later stage exists and the request asks for that stage's
    work — run that stage. Either condition alone is not enough.
 3. Otherwise — handle the request directly. This is the default, and it stays
@@ -114,20 +114,20 @@ Routing resolves in this order:
 
 ## Workflow Stages
 
-### 1. Start
+### 1. Plan
 
-The start stage receives an issue URL, issue key, PR context, or task summary.
+The Plan stage receives an issue URL, issue key, PR context, or task summary.
 It gathers context, identifies the base branch, records the intended working
 branch name, and classifies the work as Track A, B, or C. It does not create or
-check out the branch; the implement stage does that.
+check out the branch; the Build stage does that.
 
-Start writes the spec for the chosen track and then stops for user approval
+Plan writes the spec for the chosen track and then stops for user approval
 before implementation. For Track A it writes a lightweight spec (`00-META.md`
 and `01-SPEC.md`). For Track B or C it also writes the plan and task files.
 
 #### Design Dialogue
 
-Start asks before it decides. The user holds what the repository cannot show — know-how, the project's history, where it is heading — and a plan built on guesses about those comes back as rework. Start reads the request and the code first, so it never asks what they already answer, then holds a dialogue: one question per message, each saying what its answer changes, with goals, non-goals, and success criteria played back part by part for confirmation.
+Plan asks before it decides. The user holds what the repository cannot show — know-how, the project's history, where it is heading — and a plan built on guesses about those comes back as rework. Plan reads the request and the code first, so it never asks what they already answer, then holds a dialogue: one question per message, each saying what its answer changes, with goals, non-goals, and success criteria played back part by part for confirmation.
 
 A decision goes to the user when the options are viable, their tradeoffs pull against each other, and the pick depends on the user's judgement. That fork gets a message of its own with each option's tradeoffs, any combination of them, and a recommendation. Whatever the repository, the documents, or the preferences already settle is decided by the agent and recorded as its own call.
 
@@ -157,28 +157,28 @@ The task files are written after the plan settles, so applying a finding does no
 
 Track A writes no plan and skips both the research fan-out and this gate.
 
-### 2. Implement
+### 2. Build
 
-The implement stage resumes from the spec: `00-META.md` and `01-SPEC.md` for
+The Build stage resumes from the spec: `00-META.md` and `01-SPEC.md` for
 every track, plus `02-PLAN.md` and the `03-TASK-*.md` files for Track B/C. It
 creates and checks out the working branch from the base branch, then implements
 one task at a time, verifies the result, commits completed work, pushes the
 branch, and creates or updates the PR.
 
-The implementation stage should keep commits aligned with task boundaries when
+The Build stage should keep commits aligned with task boundaries when
 practical.
 
 Implementation does not go straight to code. For each task the agent reads the code involved and picks the methods that fit: a failing test first when the repository has a test setup and behavior changes, only what the task requires, and the root cause before any fix. Completion, commit, and PR claims rest on a verification run, not on expectation. A decision the spec leaves open goes to the user when its options pull against each other, and every decision made along the way is added to `00-META.md`. A `drafting` spec is not implemented.
 
-### 3. Code Review
+### 3. Review
 
-The code-review stage can run in the same tool or in a different tool. It collects the relevant diff, issue context, decision history, plan, task documents, and Track C risk targets.
+The Review stage can run in the same tool or in a different tool. It collects the relevant diff, issue context, decision history, plan, task documents, and Track C risk targets.
 
 The review focuses on correctness, regressions, missing tests, unrequested code, security, boundary mistakes, and mismatches between the plan and implementation. Feedback is either applied directly when low-risk or returned to the user when judgment is needed.
 
 Every finding, including review comments from people and tools, is checked against the code before it is acted on. Unclear feedback is asked about first. Weakly grounded feedback is shown to the user with the code-backed reason to decline it, and the reply goes on its thread once the user decides.
 
-Code review is the last stage. It sets `Status: reviewed`, which is the
+Review is the last stage. It sets `Status: reviewed`, which is the
 terminal state of the workflow.
 
 ## Handoff Model
@@ -211,7 +211,7 @@ user-level location:
 `preferences.md` holds everything captured so far, grouped under a fixed set of
 category headings. Every stage reads it and applies it.
 
-The bootstrap template is bundled as a resource of `butter-workflow-start`, so
+The bootstrap template is bundled as a resource of `butter-workflow-plan`, so
 no internal helper skill is exposed to users. Bootstrap creates the file when it
 is absent and otherwise leaves it alone.
 
@@ -284,9 +284,9 @@ immediately.
 One recommended flow is:
 
 ```text
-Claude Code start
-Claude Code implement
-Codex code-review
+Claude Code Plan
+Claude Code Build
+Codex Review
 ```
 
 This is only a recommendation. Any stage can run in either tool as long as the

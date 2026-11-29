@@ -1,0 +1,4 @@
+interface:
+  display_name: "Butter Workflow Plan"
+  short_description: "Plan issue-based workflow tasks."
+  default_prompt: "Use $butter-workflow-plan with this issue link and context."
